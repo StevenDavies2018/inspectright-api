@@ -1,5 +1,27 @@
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
+
+app.get("/version", (req, res) => {
+  res.json({ version: "bubble-query-fix-v1" });
+});
+
+app.get("/", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "InspectRight API",
+    message: "API is running"
+  });
+});
 
 app.post("/analyze_inspection_report", async (req, res) => {
   try {
@@ -7,14 +29,12 @@ app.post("/analyze_inspection_report", async (req, res) => {
     console.log("QUERY:", req.query);
 
     const file_url =
-    req.body?.file_url ||
-    req.query?.file_url;
+      req.body?.file_url ||
+      req.query?.file_url;
 
     const report_text =
       req.body?.report_text ||
-      req.body?.["report_text"] ||
-      req.query?.report_text ||
-      req.query?.["report_text"];
+      req.query?.report_text;
 
     if (!file_url && !report_text) {
       return res.status(400).json({
@@ -26,7 +46,7 @@ app.post("/analyze_inspection_report", async (req, res) => {
       });
     }
 
-    const mockResponse = {
+    return res.json({
       status: "success",
       preview_summary:
         "This home appears generally in decent condition, but there are several items worth attention before purchase.",
@@ -64,9 +84,7 @@ app.post("/analyze_inspection_report", async (req, res) => {
             "This is a placeholder mock response until full analysis is connected."
         }
       })
-    };
-
-    return res.json(mockResponse);
+    });
   } catch (error) {
     console.error("Analyze error:", error);
     return res.status(500).json({
@@ -77,4 +95,8 @@ app.post("/analyze_inspection_report", async (req, res) => {
       }
     });
   }
+});
+
+app.listen(PORT, () => {
+  console.log(`InspectRight API listening on port ${PORT}`);
 });
