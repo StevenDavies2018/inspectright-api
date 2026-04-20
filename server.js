@@ -7,10 +7,8 @@ app.post("/analyze_inspection_report", async (req, res) => {
     console.log("QUERY:", req.query);
 
     const file_url =
-      req.body?.file_url ||
-      req.body?.["file_url"] ||
-      req.query?.file_url ||
-      req.query?.["file_url"];
+    req.body?.file_url ||
+    req.query?.file_url;
 
     const report_text =
       req.body?.report_text ||
